@@ -143,3 +143,67 @@ if (article && progress) {
   window.addEventListener("resize", update);
   update();
 }
+
+
+// A small, cookie-free notice. The dismissal is remembered for this tab only.
+const cookieNoticeKey = "turtlehome-cookie-notice-dismissed";
+let cookieNoticeDismissed = false;
+try {
+  cookieNoticeDismissed = sessionStorage.getItem(cookieNoticeKey) === "1";
+} catch {
+  // Storage may be unavailable; the notice still works for this page view.
+}
+if (!cookieNoticeDismissed) {
+  const cookieNotice = document.createElement("dialog");
+  cookieNotice.className = "cookie-notice";
+  cookieNotice.setAttribute("aria-labelledby", "cookie-notice-title");
+  cookieNotice.innerHTML = `
+    <section class="cookie-notice-card">
+      <div class="cookie-notice-topline">
+        <span class="cookie-notice-brand">TURTLE’S HOME</span>
+        <span class="cookie-notice-index">A SMALL PRIVACY NOTE</span>
+      </div>
+      <div class="cookie-notice-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="cookie-notice-eyebrow">关于 Cookie 的一件小事</p>
+      <h2 id="cookie-notice-title">我们不使用 Cookie。</h2>
+      <p class="cookie-notice-copy">
+        即使不使用 Cookie，我们也能为您提供良好的体验。<br class="cookie-notice-break" />
+        感谢您支持我们不使用 Cookie。
+      </p>
+      <div class="cookie-notice-note">
+        <span class="cookie-notice-dot" aria-hidden="true"></span>
+        <span>少一点追踪，多一点自在。</span>
+      </div>
+      <div class="cookie-notice-actions">
+        <button class="cookie-notice-primary" type="button" data-cookie-accept>
+          同意不使用 Cookie <span aria-hidden="true">↗</span>
+        </button>
+        <button class="cookie-notice-secondary" type="button" data-cookie-ack>
+          我知道了
+        </button>
+      </div>
+      <div class="cookie-notice-bottom">立于高处，行向远方。</div>
+    </section>
+  `;
+  document.body.append(cookieNotice);
+
+  const dismissCookieNotice = () => {
+    cookieNoticeDismissed = true;
+    try {
+      sessionStorage.setItem(cookieNoticeKey, "1");
+    } catch {
+      // Dismissal remains effective until this page is left.
+    }
+    if (cookieNotice.open) cookieNotice.close();
+  };
+  cookieNotice.querySelectorAll("[data-cookie-accept], [data-cookie-ack]").forEach((button) => {
+    button.addEventListener("click", dismissCookieNotice);
+  });
+  cookieNotice.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dismissCookieNotice();
+  });
+  cookieNotice.showModal();
+}
